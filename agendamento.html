@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reboques Disponíveis - Reboque Solidário</title>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+
+  header {
+    background-color: #1e40af;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  header h1 a { color: white; text-decoration: none; font-size: 1.8em; font-weight: bold; }
+  header h1 a:hover { text-decoration: underline; }
+
+  nav { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px; }
+  nav a { color: white; text-decoration: none; font-weight: bold; padding: 8px 12px; border-radius: 6px; transition: background 0.3s; cursor: pointer; }
+  nav a:hover { background-color: rgba(255,255,255,0.2); }
+
+  main {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+  }
+
+  h2 {
+    text-align: center;
+    color: #1e3a8a;
+    margin-bottom: 25px;
+  }
+
+  .reboque-card {
+    background: #ffffff;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    transition: transform 0.2s;
+  }
+
+  .reboque-card:hover { transform: scale(1.01); }
+
+  .reboque-header {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #1e40af;
+    margin-bottom: 8px;
+  }
+
+  .info {
+    margin-bottom: 10px;
+    font-size: 1em;
+    color: #374151;
+  }
+
+  .btn-agendar {
+    padding: 10px 15px;
+    background-color: #1e40af;
+    color: white;
+    border: none;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .btn-agendar:hover { background-color: #1d4ed8; }
+
+  footer {
+    background-color: #1e40af;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+  }
+
+  /* MODAL PRINCIPAL (DATA) */
+  .modal-bg, .modal-endereco-bg {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .modal h3 {
+    color: #1e40af;
+    margin-bottom: 15px;
+  }
+
+  .modal input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .modal-buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .btn-cancelar {
+    background: #9ca3af;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .btn-confirmar {
+    background: #1e40af;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html">Reboque Solidário</a></h1>
+  <nav>
+    <a onclick="logout()">Sair</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Reboques Disponíveis para Agendamento</h2>
+  <div id="listaReboques"></div>
+</main>
+
+<footer>
+  <p>&copy; 2025 Reboque Solidário. Todos os direitos reservados.</p>
+</footer>
+
+<!-- MODAL AGENDAMENTO -->
+<div id="modalAgendamento" class="modal-bg">
+  <div class="modal">
+    <h3>Agendar Reboque</h3>
+
+    <p id="modal-info"></p>
+
+    <input id="dataRetirada" type="datetime-local">
+    <input id="dataDevolucao" type="datetime-local">
+
+    <div class="modal-buttons">
+      <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-confirmar" onclick="confirmarAgendamento()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ENDEREÇO DO FORNECEDOR -->
+<div id="modalEndereco" class="modal-endereco-bg">
+  <div class="modal">
+
+    <p style="margin-bottom:15px; font-weight:bold; color:green;">
+        Agendamento Realizado com Sucesso.
+      </p>
+      <p style="margin-bottom:15px; font-weight:bold; color:green;">
+        Faça a retirada do reboque no endereço abaixo, na data e hora agendada.
+      </p>
+
+    <h3>📍 Endereço da Empresa</h3>
+
+    <p id="infoEndereco"></p>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn-confirmar" onclick="fecharModalEndereco()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const usuarioLogado = localStorage.getItem("usuarioLogado");
+
+    if (!usuarioLogado) {
+      alert("Você precisa fazer login para acessar esta página.");
+      window.location.href = "index.html";
+      return;
+    }
+
+    carregarReboques();
+  });
+
+  let reboqueSelecionado = null;
+
+  function carregarReboques() {
+    const container = document.getElementById("listaReboques");
+    container.innerHTML = "";
+
+    const reboques = JSON.parse(localStorage.getItem("reboques")) || [];
+
+    reboques.forEach(r => {
+      const card = document.createElement("div");
+      card.classList.add("reboque-card");
+
+      card.innerHTML = `
+        <div class="reboque-header">📌 Modelo: ${r.modelo}</div>
+        <div class="info"><strong>Placa:</strong> ${r.placa}</div>
+        <div class="info"><strong>Capacidade:</strong> ${r.capacidade}</div>
+        <div class="info"><strong>Fornecedor:</strong> ${r.fornecedor}</div>
+
+        <button class="btn-agendar" onclick="abrirModal('${r.placa}', '${r.modelo}', '${r.fornecedor}')">
+          Agendar Reboque
+        </button>
+      `;
+
+      container.appendChild(card);
+    });
+  }
+
+  function logout() {
+    localStorage.removeItem("usuarioLogado");
+    window.location.href = "index.html";
+  }
+
+  function abrirModal(placa, modelo, fornecedor) {
+    reboqueSelecionado = { placa, modelo, fornecedor };
+
+    document.getElementById("modal-info").innerHTML =
+      `<strong>Reboque:</strong> ${modelo} <br> <strong>Placa:</strong> ${placa}`;
+
+    document.getElementById("modalAgendamento").style.display = "flex";
+  }
+
+  function fecharModal() {
+    document.getElementById("modalAgendamento").style.display = "none";
+  }
+
+  function confirmarAgendamento() {
+
+    const retirada = document.getElementById("dataRetirada").value;
+    const devolucao = document.getElementById("dataDevolucao").value;
+
+    if (!retirada || !devolucao) {
+      alert("Preencha as duas datas.");
+      return;
+    }
+
+    const usuario = localStorage.getItem("usuarioLogado");
+
+    let agendamentos = JSON.parse(localStorage.getItem("agendamentos")) || [];
+
+    agendamentos.push({
+      reboquePlaca: reboqueSelecionado.placa,
+      usuario,
+      dataRetirada: retirada,
+      dataDevolucao: devolucao
+    });
+
+    localStorage.setItem("agendamentos", JSON.stringify(agendamentos));
+
+    fecharModal();
+    mostrarModalEndereco();
+  }
+
+  function mostrarModalEndereco() {
+    const fornecedores = JSON.parse(localStorage.getItem("fornecedoresCadastrados")) || [];
+
+    const f = fornecedores.find(x => x.nome === reboqueSelecionado.fornecedor);
+
+    if (!f) {
+      alert("Erro: fornecedor não encontrado.");
+      return;
+    }
+
+    document.getElementById("infoEndereco").innerHTML = `
+      <strong>Empresa:</strong> ${f.nome}<br><br>
+      ${f.rua}, ${f.numero}<br>
+      ${f.bairro} - ${f.cidade}<br><br>
+      <strong>Telefone:</strong> ${f.telefone}<br>
+      <strong>E-mail:</strong> ${f.email}
+    `;
+
+    document.getElementById("modalEndereco").style.display = "flex";
+  }
+
+  function fecharModalEndereco() {
+    document.getElementById("modalEndereco").style.display = "none";
+  }
+
+</script>
+
+</body>
+</html>

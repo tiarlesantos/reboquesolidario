@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reboque Solidário</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+
+  header {
+    background-color: #1e40af;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 0 0 0; text-align: center; }
+  main h2 { font-size: 2.2em; color: #1e3a8a;}
+
+  button {
+    background-color: #1e40af;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    margin: 5px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover { background-color: #1d4ed8; }
+  .hidden { display: none; }
+
+
+  header h1 a {
+    color: white;
+    text-decoration: none;
+    font-size: 1.5em;
+    font-weight: bold;
+  }
+
+  header h1 a:hover { text-decoration: underline; }
+
+  nav {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.3s;
+  }
+
+  nav a:hover { background-color: rgba(255,255,255,0.2); }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 80px 20px;
+    background: linear-gradient(to right, #e0e7ff, #d1fae5);
+  }
+
+  .hero h2 {
+    font-size: 2em;
+    color: #1e3a8a;
+    margin-bottom: 15px;
+  }
+
+  .hero p {
+    font-size: 1.1em;
+    margin-bottom: 25px;
+    color: #374151;
+  }
+
+  .hero button {
+    background-color: #1e40af;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    margin: 5px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .hero button:hover { background-color: #1d4ed8; }
+
+  /* Seções */
+  section {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  section h3 {
+    color: #1e3a8a;
+    margin-bottom: 15px;
+    font-size: 1.8em;
+  }
+
+  section p, section ol, section li {
+    color: #374151;
+    font-size: 1em;
+    margin-bottom: 10px;
+  }
+
+  form input, form select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    font-size: 1em;
+  }
+
+  form button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background-color: #1e40af;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  form button:hover { background-color: #1d4ed8; }
+
+  /* Modal Login */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+  }
+
+  .modal-content input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+  }
+
+  .modal-content button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background-color: #1e40af;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .modal-content button:hover { background-color: #1d4ed8; }
+  .close { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #374151; }
+
+  /* Footer */
+  footer {
+    background-color: #1e40af;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+  }
+
+  /* Responsividade */
+  @media(max-width:768px) {
+    .hero h2 { font-size: 1.5em; }
+    .hero p { font-size: 1em; }
+    nav { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html">Reboque Solidário</a></h1>
+  <nav>
+    <a href="#">Início</a>
+    <a href="cadastro.html">Login/Cadastro</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Bem-vindo ao Reboques Solidários</h2>
+</main>
+
+<section id="como-funciona">
+  <h3>Como Funciona</h3>
+  <ol>
+    <li>Cadastre-se como usuário ou fornecedor.</li>
+    <li>Agende o dia e horário para o uso do reboque.</li>
+    <li>Receba a confirmação e entre em contato com o fornecedor.</li>
+  </ol>
+</section>
+
+<section id="sobre">
+  <h3>Sobre o Projeto</h3>
+  <p>O Reboque Solidário é uma iniciativa social que conecta empresas e famílias de baixa renda, oferecendo transporte acessível para mudanças e necessidades essenciais.</p>
+</section>
+
+<footer>
+  <p>&copy; 2025 Reboque Solidário. Todos os direitos reservados.</p>
+</footer>
+
+<div id="loginModal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <h3>Login</h3>
+    <input type="email" placeholder="E-mail">
+    <input type="password" placeholder="Senha">
+    <button>Entrar</button>
+  </div>
+</div>
+
+<script>
+
+  function openLogin() {
+  modal.style.display = 'flex';
+}
+
+  const modal = document.getElementById('loginModal');
+  const btn = document.getElementById('loginBtn');
+  const span = document.getElementById('closeModal');
+
+  btn.onclick = function() { modal.style.display = 'flex'; }
+  span.onclick = function() { modal.style.display = 'none'; }
+  window.onclick = function(event) { if(event.target === modal) { modal.style.display = 'none'; } }
+</script>
+
+</body>
+</html>

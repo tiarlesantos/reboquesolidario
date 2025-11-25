@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração de Reboques - Reboque Solidário</title>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+
+  header {
+    background-color: #1e40af;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  header h1 a { color: white; text-decoration: none; font-size: 1.8em; font-weight: bold; }
+  header h1 a:hover { text-decoration: underline; }
+
+  nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.3s;
+  }
+  nav a:hover { background: rgba(255,255,255,0.2); }
+
+  main {
+    padding: 40px 20px;
+    max-width: 900px;
+    margin: auto;
+  }
+
+  h2 {
+    font-size: 2em;
+    color: #1e3a8a;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .btn {
+    background-color: #1e40af;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+    text-decoration: none;
+    display: inline-block;
+    margin-right: 10px;
+  }
+
+  .btn:hover { background-color: #1d4ed8; }
+
+  .card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+    margin-bottom: 30px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+
+  th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+  }
+
+  tr:hover { background-color: #f1f5f9; }
+
+  .btn-edit { background-color: #0ea5e9; }
+  .btn-delete { background-color: #dc2626; }
+
+  .btn-edit:hover { background-color: #0284c7; }
+  .btn-delete:hover { background-color: #b91c1c; }
+
+  /* Modal padrão */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    position: relative;
+  }
+
+  .modal-content input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+  }
+
+  .close {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    font-size: 26px;
+    cursor: pointer;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1><a href="index.html">Reboque Solidário</a></h1>
+  <nav>
+    <a href="#" onclick="logout()">Sair</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Administração dos Reboques</h2>
+
+  <div class="card">
+    <h3>Cadastrar Novo Reboque</h3>
+
+    <!-- BOTÃO NOVO -->
+    <button class="btn" onclick="openModalCadastro()">Novo Reboque</button>
+
+    <!-- BOTÃO MEUS DADOS -->
+    <button class="btn" onclick="abrirModalEmpresa()">Meus Dados da Empresa</button>
+  </div>
+
+  <div class="card">
+    <h3>Lista de Reboques</h3>
+
+    <table id="tabelaReboques">
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>Placa</th>
+          <th>Capacidade</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+  </div>
+</main>
+
+<footer style="background:#1e40af;color:white;text-align:center;padding:20px;">
+  &copy; 2025 Reboque Solidário. Todos os direitos reservados.
+</footer>
+
+<!-- Modal Cadastro / Edição Reboque -->
+<div id="modalReboque" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+
+    <h3 id="modalTitulo">Cadastrar Reboque</h3>
+
+    <input id="modelo" type="text" placeholder="Modelo do Reboque">
+    <input id="placa" type="text" placeholder="Placa">
+    <input id="capacidade" type="text" placeholder="Capacidade">
+
+    <button class="btn" onclick="salvarReboque()">Salvar</button>
+  </div>
+</div>
+
+<!-- MODAL DADOS DA EMPRESA -->
+<div id="modalEmpresa" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="fecharModalEmpresa()">&times;</span>
+
+    <h3>Meus Dados da Empresa</h3>
+
+    <input id="eNome" type="text" placeholder="Nome da Empresa">
+    <input id="eCNPJ" type="text" placeholder="CNPJ">
+    <input id="eEmail" type="email" placeholder="E-mail">
+    <input id="eTelefone" type="text" placeholder="Telefone">
+    <input id="eCidade" type="text" placeholder="Cidade">
+    <input id="eBairro" type="text" placeholder="Bairro">
+    <input id="eRua" type="text" placeholder="Rua">
+    <input id="eNumero" type="number" placeholder="Número">
+
+    <button class="btn" onclick="salvarEmpresa()">Salvar Alterações</button>
+  </div>
+</div>
+
+<script>
+  let editIndex = null;
+
+  /* ---------------------------- CARREGAR REBOQUES ---------------------------- */
+  function carregarReboques() {
+    const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+    const lista = JSON.parse(localStorage.getItem("reboques")) || [];
+    const tbody = document.querySelector("#tabelaReboques tbody");
+
+    tbody.innerHTML = "";
+
+    // FILTRA REBOQUES DA EMPRESA LOGADA
+    const meus = lista.filter(r => r.fornecedor === usuarioLogado.empresa);
+
+    meus.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r.modelo}</td>
+        <td>${r.placa}</td>
+        <td>${r.capacidade}</td>
+        <td>
+          <button class="btn btn-edit" onclick="editarReboque(${i})">Editar</button>
+          <button class="btn btn-delete" onclick="deletarReboque(${i})">Excluir</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ---------------------------- MODAL REBOQUES ---------------------------- */
+
+  function openModalCadastro() {
+    editIndex = null;
+    document.getElementById("modalTitulo").innerText = "Cadastrar Reboque";
+    document.getElementById("modelo").value = "";
+    document.getElementById("placa").value = "";
+    document.getElementById("capacidade").value = "";
+    document.getElementById("modalReboque").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("modalReboque").style.display = "none";
+  }
+
+  function salvarReboque() {
+    const modelo = document.getElementById("modelo").value;
+    const placa = document.getElementById("placa").value;
+    const capacidade = document.getElementById("capacidade").value;
+
+    if (!modelo || !placa || !capacidade) {
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+    if (!usuarioLogado || usuarioLogado.tipo !== "fornecedor") {
+      alert("Erro: fornecedor não identificado!");
+      return;
+    }
+
+    const lista = JSON.parse(localStorage.getItem("reboques")) || [];
+
+    if (editIndex === null) {
+      lista.push({ 
+        modelo, 
+        placa, 
+        capacidade,
+        fornecedor: usuarioLogado.empresa
+      });
+    } else {
+      lista[editIndex] = { 
+        modelo, 
+        placa, 
+        capacidade,
+        fornecedor: usuarioLogado.empresa
+      };
+    }
+
+    localStorage.setItem("reboques", JSON.stringify(lista));
+    closeModal();
+    carregarReboques();
+  }
+
+  function editarReboque(i) {
+    const lista = JSON.parse(localStorage.getItem("reboques")) || [];
+    const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+    // FILTRAR APENAS REBOQUES DA EMPRESA
+    const meus = lista.filter(r => r.fornecedor === usuarioLogado.empresa);
+    const r = meus[i];
+
+    editIndex = lista.indexOf(r);
+
+    document.getElementById("modalTitulo").innerText = "Editar Reboque";
+    document.getElementById("modelo").value = r.modelo;
+    document.getElementById("placa").value = r.placa;
+    document.getElementById("capacidade").value = r.capacidade;
+
+    document.getElementById("modalReboque").style.display = "flex";
+  }
+
+  function deletarReboque(i) {
+    if (!confirm("Deseja realmente excluir este reboque?")) return;
+
+    const lista = JSON.parse(localStorage.getItem("reboques")) || [];
+    const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+    const meus = lista.filter(r => r.fornecedor === usuarioLogado.empresa);
+    const item = meus[i];
+
+    const realIndex = lista.indexOf(item);
+
+    lista.splice(realIndex, 1);
+
+    localStorage.setItem("reboques", JSON.stringify(lista));
+    carregarReboques();
+  }
+
+  /* ---------------------------- MODAL DADOS DA EMPRESA ---------------------------- */
+
+  function abrirModalEmpresa() {
+    const user = JSON.parse(localStorage.getItem("usuarioLogado"));
+    const fornecedores = JSON.parse(localStorage.getItem("fornecedoresCadastrados")) || [];
+
+    const empresa = fornecedores.find(f => f.email === user.email);
+
+    if (!empresa) {
+      alert("Erro ao carregar dados da empresa!");
+      return;
+    }
+
+    document.getElementById("eNome").value = empresa.nome;
+    document.getElementById("eCNPJ").value = empresa.cnpj;
+    document.getElementById("eEmail").value = empresa.email;
+    document.getElementById("eTelefone").value = empresa.telefone;
+    document.getElementById("eCidade").value = empresa.cidade;
+    document.getElementById("eBairro").value = empresa.bairro;
+    document.getElementById("eRua").value = empresa.rua;
+    document.getElementById("eNumero").value = empresa.numero;
+
+    document.getElementById("modalEmpresa").style.display = "flex";
+  }
+
+  function fecharModalEmpresa() {
+    document.getElementById("modalEmpresa").style.display = "none";
+  }
+
+  function salvarEmpresa() {
+    const user = JSON.parse(localStorage.getItem("usuarioLogado"));
+    let fornecedores = JSON.parse(localStorage.getItem("fornecedoresCadastrados")) || [];
+
+    const idx = fornecedores.findIndex(f => f.email === user.email);
+
+    fornecedores[idx] = {
+      nome: document.getElementById("eNome").value,
+      cnpj: document.getElementById("eCNPJ").value,
+      email: document.getElementById("eEmail").value,
+      telefone: document.getElementById("eTelefone").value,
+      cidade: document.getElementById("eCidade").value,
+      bairro: document.getElementById("eBairro").value,
+      rua: document.getElementById("eRua").value,
+      numero: document.getElementById("eNumero").value,
+      senha: fornecedores[idx].senha
+    };
+
+    localStorage.setItem("fornecedoresCadastrados", JSON.stringify(fornecedores));
+
+    // Atualiza nome da empresa no login
+    user.empresa = fornecedores[idx].nome;
+    localStorage.setItem("usuarioLogado", JSON.stringify(user));
+
+    alert("Dados atualizados com sucesso!");
+    fecharModalEmpresa();
+  }
+
+  /* ---------------------------- LOGOUT ---------------------------- */
+  function logout() {
+    alert("Logout efetuado!");
+    window.location.href = "index.html";
+  }
+
+  carregarReboques();
+</script>
+
+</body>
+</html>

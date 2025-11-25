@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro - Reboque Solidário</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+
+  header {
+    background-color: #1e40af;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  header h1 a { color: white; text-decoration: none; font-size: 1.8em; font-weight: bold; }
+  nav { display: flex; gap: 15px; }
+
+  nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.3s;
+  }
+  nav a:hover { background-color: rgba(255,255,255,0.2); }
+
+  main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; text-align: center; }
+  main h2 { font-size: 2em; color: #1e3a8a; margin-bottom: 30px; }
+
+  .card-container { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; width: 100%; }
+  .card { background-color: white; border-radius: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.05); width: 250px; padding: 30px; text-align: center; cursor: pointer; }
+  .card:hover { transform: translateY(-5px); }
+
+  .btn {
+    background-color: #1e40af;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 10px;
+  }
+  .btn:hover { background-color: #1d4ed8; }
+
+  footer {
+    background-color: #1e40af;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    position: relative;
+  }
+
+  .modal-content input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+  }
+
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 24px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="loginModal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeModal">&times;</span>
+    <h3>Login</h3>
+    <input type="email" placeholder="E-mail">
+    <input type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<div id="modalCadastroUsuario" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeCadastroUsuario">&times;</span>
+    <h3>Cadastro de Usuário</h3>
+
+    <input type="text" placeholder="Nome Completo" id="cadNome">
+    <input type="text" placeholder="CPF" id="cadCPF">
+    <input type="email" placeholder="E-mail" id="cadEmail">
+    <input type="text" placeholder="Telefone" id="cadTelefone">
+
+    <input type="text" placeholder="Cidade" id="cadCidade">
+    <input type="text" placeholder="Bairro" id="cadBairro">
+    <input type="text" placeholder="Rua" id="cadRua">
+    <input type="number" placeholder="Número" id="cadNumero">
+
+    <input type="password" placeholder="Senha" id="cadSenha">
+    <input type="password" placeholder="Confirmar Senha" id="cadSenha2">
+
+    <button onclick="cadastrarUsuario()">Cadastrar</button>
+  </div>
+</div>
+
+<div id="modalCadastroFornecedor" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeCadastroFornecedor">&times;</span>
+    <h3>Cadastro de Fornecedor</h3>
+
+    <input type="text" placeholder="Nome da Empresa" id="forNome">
+    <input type="text" placeholder="CNPJ" id="forCNPJ">
+    <input type="email" placeholder="E-mail" id="forEmail">
+    <input type="text" placeholder="Telefone" id="forTelefone">
+
+    <input type="text" placeholder="Cidade" id="forCidade">
+    <input type="text" placeholder="Bairro" id="forBairro">
+    <input type="text" placeholder="Rua" id="forRua">
+    <input type="number" placeholder="Número" id="forNumero">
+
+    <input type="password" placeholder="Senha" id="forSenha">
+    <input type="password" placeholder="Confirmar Senha" id="forSenha2">
+
+    <button onclick="cadastrarFornecedor()">Cadastrar</button>
+  </div>
+</div>
+
+<header>
+  <h1><a href="index.html">Reboque Solidário</a></h1>
+  <nav>
+    <a href="index.html">Início</a>
+    <a href="#" id="loginBtn">Login</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Escolha como deseja se cadastrar</h2>
+
+  <div class="card-container">
+    <div class="card" onclick="openCadastroUsuario()">
+      <h3>Sou Usuário</h3>
+      <p>Pessoas que precisam alugar um reboque.</p>
+      <a class="btn">Cadastrar Usuário</a>
+    </div>
+
+    <div class="card" onclick="openCadastroFornecedor()">
+      <h3>Sou Fornecedor</h3>
+      <p>Empresas que desejam disponibilizar reboques.</p>
+      <a class="btn">Cadastrar Fornecedor</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2025 Reboque Solidário. Todos os direitos reservados.</p>
+</footer>
+
+<script>
+
+  const modal = document.getElementById('loginModal');
+  const btn = document.getElementById('loginBtn');
+  const span = document.getElementById('closeModal');
+
+  btn.onclick = () => modal.style.display = 'flex';
+  span.onclick = () => modal.style.display = 'none';
+
+  function login() {
+    const email = document.querySelector("#loginModal input[type='email']").value;
+    const senha = document.querySelector("#loginModal input[type='password']").value;
+
+    const usuarios = JSON.parse(localStorage.getItem("usuariosCadastrados")) || [];
+    const fornecedores = JSON.parse(localStorage.getItem("fornecedoresCadastrados")) || [];
+
+    let user = usuarios.find(u => u.email === email && u.senha === senha);
+    let fornecedor = fornecedores.find(f => f.email === email && f.senha === senha);
+
+    if (user) {
+      localStorage.setItem("usuarioLogado", JSON.stringify({ tipo: "usuario", email: user.email }));
+      alert("Login realizado!");
+      window.location.href = "agendamento.html";
+      return;
+    }
+
+    if (fornecedor) {
+      localStorage.setItem("usuarioLogado", JSON.stringify({ tipo: "fornecedor", email: fornecedor.email, empresa: fornecedor.nome }));
+      alert("Login realizado!");
+      window.location.href = "reboques.html";
+      return;
+    }
+
+    alert("E-mail ou senha incorretos!");
+  }
+
+  const modalCadastroUsuario = document.getElementById('modalCadastroUsuario');
+  const closeCadastroUsuario = document.getElementById('closeCadastroUsuario');
+
+  function openCadastroUsuario() {
+    modalCadastroUsuario.style.display = 'flex';
+  }
+  closeCadastroUsuario.onclick = () => modalCadastroUsuario.style.display = 'none';
+
+  function cadastrarUsuario() {
+    const nome = document.getElementById('cadNome').value;
+    const cpf = document.getElementById('cadCPF').value;
+    const email = document.getElementById('cadEmail').value;
+    const telefone = document.getElementById('cadTelefone').value;
+
+    const cidade = document.getElementById('cadCidade').value;
+    const bairro = document.getElementById('cadBairro').value;
+    const rua = document.getElementById('cadRua').value;
+    const numero = document.getElementById('cadNumero').value;
+
+    const senha = document.getElementById('cadSenha').value;
+    const senha2 = document.getElementById('cadSenha2').value;
+
+    if (!nome || !cpf || !email || !telefone || !cidade || !bairro || !rua || !numero || !senha || !senha2) {
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    if (senha !== senha2) {
+      alert("As senhas não coincidem!");
+      return;
+    }
+
+    let usuarios = JSON.parse(localStorage.getItem("usuariosCadastrados")) || [];
+
+    usuarios.push({
+      nome,
+      cpf,
+      email,
+      telefone,
+      cidade,
+      bairro,
+      rua,
+      numero,
+      senha
+    });
+
+    localStorage.setItem("usuariosCadastrados", JSON.stringify(usuarios));
+
+    alert("Cadastro realizado com sucesso!");
+    modalCadastroUsuario.style.display = 'none';
+  }
+
+  const modalCadastroFornecedor = document.getElementById('modalCadastroFornecedor');
+
+  function openCadastroFornecedor() {
+    modalCadastroFornecedor.style.display = 'flex';
+  }
+
+  document.getElementById('closeCadastroFornecedor').onclick =
+    () => modalCadastroFornecedor.style.display = 'none';
+
+  function cadastrarFornecedor() {
+    const nome = document.getElementById('forNome').value;
+    const cnpj = document.getElementById('forCNPJ').value;
+    const email = document.getElementById('forEmail').value;
+    const telefone = document.getElementById('forTelefone').value;
+
+    const cidade = document.getElementById('forCidade').value;
+    const bairro = document.getElementById('forBairro').value;
+    const rua = document.getElementById('forRua').value;
+    const numero = document.getElementById('forNumero').value;
+
+    const senha = document.getElementById('forSenha').value;
+    const senha2 = document.getElementById('forSenha2').value;
+
+    if (!nome || !cnpj || !email || !telefone || !cidade || !bairro || !rua || !numero || !senha || !senha2) {
+      alert("Preencha todos os campos!");
+      return;
+    }
+
+    if (senha !== senha2) {
+      alert("As senhas não coincidem!");
+      return;
+    }
+
+    let fornecedores = JSON.parse(localStorage.getItem("fornecedoresCadastrados")) || [];
+
+    fornecedores.push({
+      nome,
+      cnpj,
+      email,
+      telefone,
+      cidade,
+      bairro,
+      rua,
+      numero,
+      senha
+    });
+
+    localStorage.setItem("fornecedoresCadastrados", JSON.stringify(fornecedores));
+
+    alert("Cadastro realizado com sucesso!");
+    modalCadastroFornecedor.style.display = 'none';
+  }
+
+  window.onclick = (event) => {
+    if (event.target === modal) modal.style.display = 'none';
+    if (event.target === modalCadastroUsuario) modalCadastroUsuario.style.display = 'none';
+    if (event.target === modalCadastroFornecedor) modalCadastroFornecedor.style.display = 'none';
+  };
+
+</script>
+
+</body>
+</html>
